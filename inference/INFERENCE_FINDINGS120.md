@@ -76,3 +76,20 @@ ecosystem. What exists:
 goldend-osai-omega/1, rate 0.05, loopback only, JUNIOR_SVD=0,
 flags mint/socket/fetch/model_pull/ue5_launch/ml_kem/train all
 false, gate -320, ham_L1 canonical, watts unmeasured (x86 VM).
+
+## 6. Appendix 2026-12-30 02:10 EST — corpus inclusion audit
+Asked by Cloud: is all current corpus data included? Checked
+against pack119's actual archive listing (791 entries):
+- Included: corpus manifest.json, index_manifest.json,
+  corpus119_delta.jsonl (+183 candidate records, 760,865B),
+  corpus benches and results.
+- NOT included: bench/corpus/corpus.jsonl — the canonical 5,445
+  records themselves (16,103,682B) — and corpus117_delta.jsonl
+  (2,117,787B). The builder extras named only manifests and the
+  119 delta. Same omission in packs 116, 117, 118: no recent
+  pack was self-contained for corpus reconstruction.
+- Fix (Cloud-approved 02:10 EST): builder extras now include
+  corpus.jsonl + corpus117_delta.jsonl. Pack120 will be the
+  first self-contained corpus pack (canonical + both deltas +
+  manifests). Pack119 was NOT rebuilt — its close 7d3188c2d017928f
+  is chained and Drive-verified; amending would fork the chain.

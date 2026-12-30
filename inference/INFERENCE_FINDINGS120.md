@@ -93,3 +93,43 @@ against pack119's actual archive listing (791 entries):
   first self-contained corpus pack (canonical + both deltas +
   manifests). Pack119 was NOT rebuilt — its close 7d3188c2d017928f
   is chained and Drive-verified; amending would fork the chain.
+
+## 7. Training cycle 2026-12-30 (train-4b lane, seed set 3)
+JEPA lambda robustness, pre-registered third seed set (seeds
+jepa 211+r / ste 221+r / eval rng205, head seed7 labelled).
+Protocol: 12 rounds x (JEPA300 + STE40) = 480 STE steps/arm,
+245,760 tokens/arm, 426,624 params, continuous cosine,
+persistent AdamW, elapsed 1,230.3s rc0 on the bench VM
+(x86, labelled; STE chunks ~386-551 tok/s — NOT a 4B
+projection).
+- const lambda0.5: val ppl 51.87 -> 44.40; JEPA cos 0.5886;
+  SIGReg 0.102744; persistence 0.5340; checkpoint best
+  1,711,464B sha256 ea93bf7e99f42e0a...
+- control lambda0: val ppl 51.87 -> 44.55; cos 0.5962;
+  SIGReg 0.136115; ckpt sha256 7c6c675da9706148...
+- Verdict: SIGReg -24.5% vs control (seed1 -27.1%, seed2
+  -29.2%); cos -0.0076, inside the -0.01 strict bound;
+  ppl -0.15; strict=True, tradeoff=True. Strict rule now
+  holds 3/3 seed sets. STILL candidate — no silent default
+  flip; adoption is Cloud's call, now at n=3.
+- Checkpoint seal: close d9ea61c21ed39cf2, close_256
+  d9ea61c21ed39cf2a0a0e2e5e9186e971d7608116c70ff0ef34b6
+  bd59299f3ea, prev pack119 close 7d3188c2d017928f.
+- Corpus held canonical: train 5,162,415 / val 293,965
+  tokens (ports/tok BPE1024), 5,445 records. corpus117 and
+  corpus119 delta candidates NOT adopted into training
+  (candidate6097 full@5 0.5148 < canonical 0.5209).
+- JEPA synthetic cycle (bench/results/jepa_train.jsonl,
+  +2 rows, synthetic labelled): cos 0.0375 -> 0.4901,
+  sigreg_pred 0.067861 (target 0.008075, collapsed 0.18813,
+  isotropic 0.005), two-stage recall@5 0.925, predictor
+  BITCOS 1.5742 bpw / 51B vs fp16 512B.
+- Scaling label unchanged: small-config measured only;
+  4B TQ2_0 budget 3.322B params / 1.032 GiB theoretical;
+  GOPS wall not residency; watts_measured=false.
+- Guard note: bench/pack_delivery_guard.py still parses
+  highest pack as 118 — the pack119 ledger entry uses an
+  alternate schema (pack as filename string). The ledger
+  itself records pack119 Drive-verified (2,108,344B, MD5
+  e420ef58a48c10bd201b1d2f39f3f0cd, close 7d3188c2d017928f);
+  guard rc0/ok=true. Parsing gap is pack-chain lane scope.

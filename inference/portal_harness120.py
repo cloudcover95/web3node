@@ -100,6 +100,29 @@ class PortalHarness:
         row["close"] = _close(self.prev, row); self.prev = row["close"]
         return row
 
+def model_stack_backend(weight_rows):
+    """The first real Track A tenant: model_stack120 itself.
+    Returns a portal backend callable(text)->dict running
+    the deterministic forward pass (tokenize -> RoPE ->
+    ternary projection -> norm/gate -> residual). No
+    learned weights are claimed: the embedding is the
+    stack's labelled hashed-trit table and the rows are
+    host-supplied."""
+    from goldend.model_stack120 import forward
+    def run(text):
+        out = forward(text or "", weight_rows)
+        return {"backend": "model_stack120", "tokens": len(out["ids"]),
+                "out_dim": len(out["out"]), "out": out["out"],
+                "gate": out["gate"]}
+    return run
+
+def register_model_stack(harness, weight_rows, portal_key="gemma"):
+    """Register model_stack120 as a local backend. Default
+    portal is gemma (the default-route portal); hosts may
+    register it under any portal key."""
+    harness.register_local(portal_key, model_stack_backend(weight_rows))
+    return {"registered": portal_key, "backend": "model_stack120"}
+
 def mcp_tools():
     return [
         {"name": "portal_classify", "write": False,
@@ -115,4 +138,5 @@ def portal_harness120_status(prev="7d3188c2d017928f"):
     return {"slice": "portal_harness120", "prev_pack_close": prev,
             "portals": [p["id"] for p in PORTALS.values()],
             "mcp_tools": [t["name"] for t in mcp_tools()],
-            "flags": {"model_pull": False, "fetch": False, "socket": False}}
+            "flags": {"model_pull": False, "fetch": False, "socket": False},
+            "track_a_tenant": "model_stack120 (register_model_stack)"}
